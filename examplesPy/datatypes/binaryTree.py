@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+
 class Study:
     def __init__(self, mtk_nr: int, first_name: str, last_name: str):
         self.mtk_nr = mtk_nr
@@ -28,15 +29,15 @@ class BinaryTree:
     def study(self) -> Study:
         return self.study
 
-    def left(self) -> BinaryTree:
+    def left(self) -> BinaryTree | None:
         return self.left
 
-    def right(self) -> BinaryTree:
+    def right(self) -> BinaryTree | None:
         return self.right
 
     def append(self, study: Study):
         current_tree: BinaryTree = self
-        while current_tree is not None:
+        while current_tree:
             if current_tree.study.mtk_nr > study.mtk_nr:
                 if current_tree.left is None:
                     current_tree.left = BinaryTree(study)
@@ -59,20 +60,44 @@ class BinaryTree:
             return self.right.contains(study)
         return False
 
-    def __str__(self):
-        return str(self.left) + ", " + str(self.study) + ", " + str(self.right)
+    def depth(self) -> int:
+        if self.left is None and self.right is None:
+            return 1
+        if self.left is None:
+            return 1 + self.right.depth()
+        if self.right is None:
+            return 1 + self.left.depth()
+        return 1 + max(self.left.depth(), self.right.depth())
+
+    def print_visual(self, depth: int = 0):
+        for i in range(0, depth):
+            print("\t", end="")
+        print(self.study)
+        if self.left is not None:
+            self.left.print_visual(depth + 1)
+        if self.right is not None:
+            self.right.print_visual(depth + 1)
+
 
 if __name__ == '__main__':
+    study0 = Study(0, "yunk", "weinmann")
     study1 = Study(1, "yannick", "weber")
     study2 = Study(2, "max", "mustermann")
     study3 = Study(3, "must", "maxermann")
+    study4 = Study(4, "bin", "birmbaum")
+    study5 = Study(5, "alice", "armhalter")
+    study6 = Study(6, "karli", "kater")
 
-    myTree = BinaryTree(study2)
-    print(myTree)
-
+    # snippet: appends
+    myTree = BinaryTree(study0)
     myTree.append(study1)
-    print(myTree)
-
+    myTree.append(study2)
     myTree.append(study3)
-    print(myTree)
+    myTree.append(study4)
+    myTree.append(study5)
+    myTree.append(study6)
+    # snippet: /appends
 
+    print(myTree.contains(study6))
+
+    myTree.print_visual()
